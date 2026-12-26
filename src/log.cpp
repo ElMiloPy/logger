@@ -15,7 +15,12 @@ void Log::vlog(LogLevel level, const char* tag, const char* text, va_list args) 
 
     time_t t = time(nullptr);
     tm tm;
+#ifdef _WIN32
+    // MinGW-w64 does not expose localtime_r; use the Windows variant.
+    localtime_s(&tm, &t);
+#else
     localtime_r(&t, &tm);
+#endif
     strftime(tbuf, sizeof(tbuf), "%H:%M:%S", &tm);
     printf("%s %-5s [%s] %s\n", tbuf, getLogLevelString(level), tag, buffer);
     fflush(stdout);
